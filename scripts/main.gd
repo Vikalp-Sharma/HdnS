@@ -34,8 +34,8 @@ func _ready() -> void:
 	_setup_environment()
 	_setup_lighting()
 	_setup_map()
-	# One frame for physics server to register wall collision shapes
-	await get_tree().process_frame
+	# One physics frame for physics server to register wall collision shapes
+	await get_tree().physics_frame
 	_setup_agents()
 	_setup_camera()
 	_setup_hud()
@@ -43,9 +43,8 @@ func _ready() -> void:
 	_setup_agent_windows()
 	_setup_reset_dialog()
 
-	# Automatically load existing Q-tables from root folder if available, or export initial models
+	# Automatically load existing Q-tables from root folder if available
 	load_all_qtables()
-	export_all_qtables()
 
 	# Start the first episode
 	turn_manager.start_episode()
@@ -71,7 +70,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_K:
 			export_all_qtables()
 		elif event.keycode == KEY_R:
@@ -428,7 +427,11 @@ func _restart_with_new_map() -> void:
 	# 1. SWAP ROLES! Hider becomes Seeker, Seeker becomes Hider!
 	turn_manager.swap_roles()
 
-	# 2. Update agent monitor windows to reflect swapped roles, titles, and 3D showcase models
+	# 2. Update camera tracking targets & monitor windows after roles swap
+	if free_camera:
+		var center_x := map_width * MapGenerator.TILE_SIZE * 0.5
+		var center_z := map_height * MapGenerator.TILE_SIZE * 0.5
+		free_camera.setup_targets(turn_manager.hider, turn_manager.seeker, Vector3(center_x, 32.0, center_z + 28.0))
 	if hider_window:
 		hider_window.update_role_appearance()
 	if seeker_window:
@@ -436,7 +439,7 @@ func _restart_with_new_map() -> void:
 
 	# 3. Regenerate map synchronously
 	map_generator.generate(map_width, map_height)
-	await get_tree().process_frame
+	await get_tree().physics_frame
 
 	# 4. Reposition agents at new spawns (preserves all learned neural weights & replay buffers)
 	var spawns: Array = map_generator.get_spawn_points()
@@ -456,12 +459,16 @@ func _restart_with_new_map() -> void:
 
 
 func _regenerate_map() -> void:
+	if _is_restarting:
+		return
+	_is_restarting = true
+
 	# Pause, regenerate, restart
 	turn_manager.paused = true
 
 	# Regenerate map (synchronous now)
 	map_generator.generate(map_width, map_height)
-	await get_tree().process_frame  # Let physics register new collisions
+	await get_tree().physics_frame  # Let physics register new collisions
 
 	# Get new spawn points
 	var spawns: Array = map_generator.get_spawn_points()
@@ -477,6 +484,7 @@ func _regenerate_map() -> void:
 
 	turn_manager.paused = false
 	turn_manager.start_episode()
+	_is_restarting = false
 	print("── Map re-rolled (RL networks preserved) ──")
 
 

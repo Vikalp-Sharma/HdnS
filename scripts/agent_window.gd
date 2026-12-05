@@ -42,6 +42,7 @@ var _pulse_time: float = 0.0
 var _agent_color: Color
 var _is_hider: bool
 var thought_data: Dictionary = {}
+var _thoughts_dirty: bool = true
 
 
 func setup(agent: AIAgent, win_title: String, win_pos: Vector2i, main_world: World3D = null) -> void:
@@ -148,11 +149,14 @@ func _process(delta: float) -> void:
 			mat2.albedo_color.a = 0.05 + 0.04 * sin(_pulse_time * RING_PULSE_SPEED * 0.7 + 1.0)
 
 	# ── Update thoughts display ──
-	_refresh_thoughts()
+	if _thoughts_dirty:
+		_thoughts_dirty = false
+		_refresh_thoughts()
 
 
 func set_thought_data(data: Dictionary) -> void:
 	thought_data = data
+	_thoughts_dirty = true
 
 
 # ══════════════════════════════════════════════════════════════
@@ -314,9 +318,9 @@ func _build_showcase_scene() -> void:
 	_showcase_camera = Camera3D.new()
 	var cam_pos := Vector3(ORBIT_RADIUS, ORBIT_HEIGHT, 0)
 	_showcase_camera.position = cam_pos
-	_showcase_camera.look_at_from_position(cam_pos, Vector3(0, 0.85, 0), Vector3.UP)
 	_showcase_camera.current = true
 	_showcase_viewport.add_child(_showcase_camera)
+	_showcase_camera.look_at_from_position(cam_pos, Vector3(0, 0.85, 0), Vector3.UP)
 
 	# Lighting
 	var key_light := DirectionalLight3D.new()

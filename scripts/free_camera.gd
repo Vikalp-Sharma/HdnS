@@ -45,7 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _is_right_clicking:
 				_tracking_mode = 0  # Manual control breaks tracking
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			else:
+			elif not _mouse_captured:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		elif event.pressed:
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -62,7 +62,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		rotation = Vector3(_pitch, _yaw, 0)
 
 	# Keyboard commands
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_C:
 				_mouse_captured = !_mouse_captured
@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 			speed *= sprint_multiplier
 
 		_target_velocity = input_dir * speed
-		_velocity = _velocity.lerp(_target_velocity, smooth_factor * delta)
+		_velocity = _velocity.lerp(_target_velocity, clampf(smooth_factor * delta, 0.0, 1.0))
 		position += _velocity * delta
 
 
@@ -115,16 +115,16 @@ func _handle_auto_tracking(delta: float) -> void:
 
 	if target_node != null and is_instance_valid(target_node):
 		var desired_pos: Vector3 = target_node.global_position + Vector3(0, 8.5, 7.5)
-		position = position.lerp(desired_pos, 4.0 * delta)
+		position = position.lerp(desired_pos, clampf(4.0 * delta, 0.0, 1.0))
 		var look_target: Vector3 = target_node.global_position + Vector3(0, 1.0, 0)
 		var cur_rot := transform.looking_at(look_target, Vector3.UP).basis.get_rotation_quaternion()
-		quaternion = quaternion.slerp(cur_rot, 5.0 * delta)
+		quaternion = quaternion.slerp(cur_rot, clampf(5.0 * delta, 0.0, 1.0))
 		_pitch = rotation.x
 		_yaw = rotation.y
 	elif _tracking_mode == 3 and overview_pos != Vector3.ZERO:
-		position = position.lerp(overview_pos, 3.5 * delta)
+		position = position.lerp(overview_pos, clampf(3.5 * delta, 0.0, 1.0))
 		var look_target := Vector3(overview_pos.x, 0, overview_pos.z - 6.0)
 		var cur_rot := transform.looking_at(look_target, Vector3.UP).basis.get_rotation_quaternion()
-		quaternion = quaternion.slerp(cur_rot, 4.0 * delta)
+		quaternion = quaternion.slerp(cur_rot, clampf(4.0 * delta, 0.0, 1.0))
 		_pitch = rotation.x
 		_yaw = rotation.y

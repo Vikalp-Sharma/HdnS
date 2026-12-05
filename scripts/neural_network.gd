@@ -96,24 +96,31 @@ func backward(target: Array) -> float:
 				if _z_values[l][r] <= 0.0:
 					delta[r] = 0.0
 
-		# Update weights and biases
-		for r in range(n_rows):
-			var d: float = delta[r]
-			var row: Array = weights[l][r]
-			for c in range(n_cols):
-				row[c] -= learning_rate * d * prev_act[c]
-			biases[l][r] -= learning_rate * d
-
-		# Compute delta for previous layer
+		# Compute delta for previous layer BEFORE mutating weights[l]
 		if l > 0:
 			var new_delta: Array = []
 			new_delta.resize(n_cols)
 			for j in range(n_cols):
 				var s: float = 0.0
 				for k in range(n_rows):
-					s += weights[l][k][j] * delta[k]
+					s += weights[l][k][j] * clampf(delta[k], -1.0, 1.0)
 				new_delta[j] = s
+			# Update weights and biases using current layer's clipped delta
+			for r in range(n_rows):
+				var d: float = clampf(delta[r], -1.0, 1.0)
+				var row: Array = weights[l][r]
+				for c in range(n_cols):
+					row[c] -= learning_rate * d * prev_act[c]
+				biases[l][r] -= learning_rate * d
 			delta = new_delta
+		else:
+			# Update weights and biases
+			for r in range(n_rows):
+				var d: float = clampf(delta[r], -1.0, 1.0)
+				var row: Array = weights[l][r]
+				for c in range(n_cols):
+					row[c] -= learning_rate * d * prev_act[c]
+				biases[l][r] -= learning_rate * d
 
 	return loss
 
@@ -201,7 +208,7 @@ func load_from_json(filepath: String) -> bool:
 	file.close()
 	var test_json_conv := JSON.new()
 	var err := test_json_conv.parse(content)
-	if err != OK:
+	if err != OK or typeof(test_json_conv.data) != TYPE_DICTIONARY:
 		return false
 	return import_data(test_json_conv.data)
 

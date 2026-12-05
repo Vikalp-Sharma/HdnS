@@ -19,6 +19,7 @@ var target_net: NeuralNetwork
 var replay_buffer: Array = []
 var epsilon: float = EPSILON_START
 var total_steps: int = 0
+var _train_steps: int = 0
 var episode_reward: float = 0.0
 var total_reward_history: Array = []  # Last N episode rewards
 var loss_history: Array = []
@@ -121,12 +122,13 @@ func train_step() -> float:
 		total_loss += policy_net.train_single(exp["state"], target_arr)
 
 	var avg_loss: float = total_loss / BATCH_SIZE
+	_train_steps += 1
 
 	# Decay epsilon
 	epsilon = maxf(EPSILON_END, epsilon * EPSILON_DECAY)
 
 	# Update target network periodically
-	if total_steps % TARGET_UPDATE_FREQ == 0:
+	if _train_steps % TARGET_UPDATE_FREQ == 0:
 		target_net.copy_weights_from(policy_net)
 
 	if loss_history.size() > 200:
@@ -179,6 +181,7 @@ func get_q_values(state: Array) -> Array:
 func reset_rl() -> void:
 	epsilon = EPSILON_START
 	total_steps = 0
+	_train_steps = 0
 	episode_reward = 0.0
 	total_reward_history.clear()
 	loss_history.clear()
@@ -230,13 +233,19 @@ func load_brain(filepath: String) -> bool:
 	var content := file.get_as_text()
 	file.close()
 	var parser := JSON.new()
-	if parser.parse(content) != OK:
+	if parser.parse(content) != OK or typeof(parser.data) != TYPE_DICTIONARY:
 		return false
 	var data: Dictionary = parser.data
-	if data.has("epsilon"): epsilon = data["epsilon"]
-	if data.has("total_steps"): total_steps = data["total_steps"]
-	if data.has("policy_net"): policy_net.import_data(data["policy_net"])
-	if data.has("target_net"): target_net.import_data(data["target_net"])
-	if data.has("loss_history"): loss_history = data["loss_history"]
-	if data.has("reward_history"): total_reward_history = data["reward_history"]
+	if data.has("epsilon"): epsilon = clampf(float(data["epsilon"]), EPSILON_END, EPSILON_START)
+	if data.has("total_steps"): total_steps = maxi(0, int(data["total_steps"]))
+	if data.has("policy_net") and typeof(data["policy_net"]) == TYPE_DICTIONARY:
+		policy_net.import_data(data["policy_net"])
+	if data.has("target_net") and typeof(data["target_net"]) == TYPE_DICTIONARY:
+		target_net.import_data(data["target_net"])
+	else:
+		target_net.copy_weights_from(policy_net)
+	if data.has("loss_history") and typeof(data["loss_history"]) == TYPE_ARRAY:
+		loss_history = data["loss_history"]
+	if data.has("reward_history") and typeof(data["reward_history"]) == TYPE_ARRAY:
+		total_reward_history = data["reward_history"]
 	return true

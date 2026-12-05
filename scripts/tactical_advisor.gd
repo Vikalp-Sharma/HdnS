@@ -73,7 +73,7 @@ static func get_seeker_advice(
 			target_room = room_centers[current_idx]
 
 		var step: int = map_ref.get_next_step_towards(seeker_pos, target_room)
-		if step in valid_actions:
+		if step != 4 and step in valid_actions:
 			var intent_str := "SWEEPING ROOM %d/%d" % [current_idx + 1, room_centers.size()]
 			return {"action": step, "intent": intent_str, "patrol_idx": current_idx}
 
@@ -167,7 +167,7 @@ static func get_hider_advice(
 					min_d = d
 					nearest_room = rc
 			var step: int = map_ref.get_next_step_towards(hider_pos, nearest_room)
-			if step in valid_actions:
+			if step != 4 and step in valid_actions:
 				return {"action": step, "intent": "RETREATING TO ROOM"}
 
 	# Safe in a room — hold stealth position with high probability (75%)

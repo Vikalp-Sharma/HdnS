@@ -445,11 +445,11 @@ func _ensure_all_rooms_connected() -> void:
 	if rooms.size() < 2:
 		return
 
-	var root_center: Vector2i = rooms[0].position + rooms[0].size / 2
+	var root_center: Vector2i = _find_walkable_in_room(rooms[0], rooms[0].position + rooms[0].size / 2)
 	for i in range(1, rooms.size()):
-		var room_center: Vector2i = rooms[i].position + rooms[i].size / 2
+		var room_center: Vector2i = _find_walkable_in_room(rooms[i], rooms[i].position + rooms[i].size / 2)
 		if not is_path_connected(root_center, room_center):
-			var prev_center: Vector2i = rooms[i - 1].position + rooms[i - 1].size / 2
+			var prev_center: Vector2i = _find_walkable_in_room(rooms[i - 1], rooms[i - 1].position + rooms[i - 1].size / 2)
 			_carve_corridor(prev_center, room_center)
 
 

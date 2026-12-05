@@ -2,6 +2,8 @@
 class_name GameHUD
 extends CanvasLayer
 
+const CONTROLS_TEXT := "WASD: Move | RMB: Look | Scroll: Speed | F: Seeker | G: Hider | H: Overview\nTAB: Toggle HUD | K: Save Q-Tables | R (x5): Reset RL | 1-4: Speed"
+
 var _stats_panel: PanelContainer
 var _stats_label: RichTextLabel
 var _heatmap_panel: Control
@@ -13,6 +15,7 @@ var _visible: bool = true
 # Banner state for round results
 var _banner_timer: float = 0.0
 var _banner_text: String = ""
+var _toast_id: int = 0
 
 # Cached data for heatmap
 var _wall_grid: Array = []
@@ -28,13 +31,19 @@ func _ready() -> void:
 	_build_ui()
 
 
+func _process(delta: float) -> void:
+	if _banner_timer > 0.0:
+		_banner_timer = maxf(0.0, _banner_timer - delta)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_TAB:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		_visible = !_visible
 		_stats_panel.visible = _visible
 		_heatmap_panel.visible = _visible
 		_controls_label.visible = _visible
 		_timer_panel.visible = _visible
+		get_viewport().set_input_as_handled()
 
 
 ## Update all HUD elements with current game state.
@@ -47,7 +56,6 @@ func update_stats(data: Dictionary) -> void:
 
 	if _timer_label:
 		if _banner_timer > 0.0:
-			_banner_timer = maxf(0.0, _banner_timer - 0.25)
 			_timer_label.text = _banner_text
 		else:
 			var time_color: String = "#55ddff"
@@ -169,7 +177,7 @@ func _build_ui() -> void:
 	# Controls help (bottom-left)
 	_controls_label = Label.new()
 	_controls_label.name = "ControlsLabel"
-	_controls_label.text = "WASD: Move | RMB: Look | Scroll: Speed | F: Seeker | G: Hider | H: Overview\nTAB: Toggle HUD | K: Save Q-Tables | R (x5): Reset RL | 1-4: Speed"
+	_controls_label.text = CONTROLS_TEXT
 	_controls_label.add_theme_font_size_override("font_size", 12)
 	_controls_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65))
 	_controls_label.anchor_left = 0.0
@@ -237,10 +245,12 @@ func show_round_winner(winner: String, winner_name: String = "") -> void:
 ## Display a temporary notification in the HUD controls bar.
 func show_toast(msg: String) -> void:
 	if _controls_label:
+		_toast_id += 1
+		var current_id := _toast_id
 		_controls_label.text = msg
 		await get_tree().create_timer(3.0).timeout
-		if _controls_label:
-			_controls_label.text = "WASD: Move | RMB: Look | Scroll: Speed | F: Seeker | G: Hider | H: Overview\nTAB: Toggle HUD | R (x5): Reset RL | 1-4: Speed"
+		if current_id == _toast_id and _controls_label:
+			_controls_label.text = CONTROLS_TEXT
 
 
 func _draw_heatmap(panel: Control) -> void:

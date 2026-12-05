@@ -1,0 +1,39 @@
+Proprietary License — All Rights Reserved (No Copying Permitted)
+Copyright (c) 2026 Vikalp Sharma. All rights reserved.
+
+This repository, including all GDScript source code, scene files, neural network
+architectures, simulation scripts, documentation, and associated files
+(collectively, "the Software"), is the exclusive intellectual property of
+Vikalp Sharma ("the Author").
+
+1. STRICT NO-COPYING & NO-REDISTRIBUTION POLICY
+   Without explicit prior written permission signed by the Author, you may NOT:
+   a) Copy, clone for redistribution, duplicate, mirror, or republish the
+      Software in whole or in part on any public or private platform, package
+      registry, or repository.
+   b) Modify, fork for distribution, adapt, translate, reverse engineer,
+      decompile, or create derivative works based on the Software.
+   c) Use, bundle, sublicense, sell, rent, lease, or distribute the Software
+      or any portion of it for any commercial or non-commercial third-party
+      purpose.
+   d) Scrape, ingest, or use the Software or its documentation to train
+      machine learning models or automated code synthesis systems.
+   e) Remove, alter, or obscure any copyright, authorship, or license notices.
+
+2. LIMITED VIEWING RIGHT ONLY
+   You are permitted solely to view and run this repository locally in Godot
+   Engine for authorized personal evaluation on your own machine. No ownership,
+   patent, trademark, or redistribution rights are granted by implication or
+   otherwise.
+
+3. DISCLAIMER OF WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+   FROM THE USE OF OR INABILITY TO USE THE SOFTWARE.
+
+4. CONTACT & LICENSING INQUIRIES
+   Author: Vikalp Sharma
+   GitHub: https://github.com/Vikalp-Sharma/
+   Email:  m4xcyan@gmail.com

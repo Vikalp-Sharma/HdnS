@@ -6,7 +6,7 @@
 [![Reinforcement Learning](https://img.shields.io/badge/Reinforcement%20Learning-Deep%20Q--Learning-8A2BE2?style=for-the-badge&logo=openai&logoColor=white)](https://en.wikipedia.org/wiki/Q-learning#Deep_Q-learning)
 [![Architecture](https://img.shields.io/badge/Architecture-Tri--Window%203D-00D2FF?style=for-the-badge&logo=windowsterminal&logoColor=white)](https://godotengine.org/)
 [![Arena Scale](https://img.shields.io/badge/Arena%20Scale-40x40%20(80m%20%C3%97%2080m)-FF6B35?style=for-the-badge)](https://github.com/)
-[![License](https://img.shields.io/badge/License-MIT-32CD32?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=for-the-badge)](LICENSE)
 
 *An autonomous, adversarial 3D multi-agent hide-and-seek simulation built in Godot 4, featuring pure GDScript Deep Q-Networks (DQN), teacher-guided exploration, dynamic role swapping, procedural BSP facility generation, and a real-time multi-window desktop interface.*
 
@@ -117,9 +117,9 @@ Each agent brain contains a feedforward Deep Q-Network:
   - `[38]`: Episode time remaining ratio $(t_{\text{left}} / t_{\text{max}})$
   - `[39]`: Active role indicator ($0.0 = \text{Seeker}, 1.0 = \text{Hider}$)
 - **Hidden Layers**:
-  - Linear $(40 \to 128)$ + ReLU activation
+  - Linear $(40 \to 256)$ + ReLU activation
+  - Linear $(256 \to 128)$ + ReLU activation
   - Linear $(128 \to 64)$ + ReLU activation
-  - Linear $(64 \to 32)$ + ReLU activation
 - **Output Layer**: 5 Q-values
   - Action 0: `MOVE NORTH`
   - Action 1: `MOVE SOUTH`
@@ -213,7 +213,7 @@ HdnS/
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/HdnS.git
+   git clone https://github.com/Vikalp-Sharma/HdnS.git
    cd HdnS
    ```
 
@@ -286,15 +286,17 @@ All parameters are exposed in clean GDScript constants:
 | `EPISODE_TIME_LIMIT` | `scripts/turn_manager.gd` | `180.0` | Maximum round duration in seconds (3 mins). |
 | `VISION_RAYS` | `scripts/ai_agent.gd` | `15` | Number of raycasts in the vision fan. |
 | `VISION_RANGE` | `scripts/ai_agent.gd` | `24.0` | Maximum sensory raycast distance in meters. |
-| `MEMORY_CAPACITY` | `scripts/rl_brain.gd` | `5000` | Size of experience replay buffer. |
-| `BATCH_SIZE` | `scripts/rl_brain.gd` | `32` | Minibatch size sampled for SGD training. |
-| `LEARNING_RATE` | `scripts/rl_brain.gd` | `0.001` | Adam/SGD learning rate for weight optimization. |
+| `MEMORY_CAPACITY` | `scripts/rl_brain.gd` | `10000` | Size of experience replay buffer (`REPLAY_BUFFER_SIZE`). |
+| `BATCH_SIZE` | `scripts/rl_brain.gd` | `16` | Minibatch size sampled for SGD training. |
+| `LEARNING_RATE` | `scripts/rl_brain.gd` | `0.001` | SGD learning rate for weight optimization. |
 
 ---
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — feel free to use, modify, and distribute for personal, academic, or commercial research.
+Copyright (c) 2026 Vikalp Sharma. All rights reserved.
+
+This repository is proprietary source code published for viewing only. No permission is granted to copy, modify, redistribute, sublicense, or create derivative works from any file in this repository without explicit prior written permission from the copyright holder. See [LICENSE](LICENSE) for full terms.
 
 ---
 

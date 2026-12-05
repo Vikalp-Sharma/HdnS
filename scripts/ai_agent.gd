@@ -234,7 +234,7 @@ func _process(delta: float) -> void:
 	var face_world := Vector3(facing_dir.x, 0, facing_dir.y)
 	if _mesh_instance != null and face_world.length_squared() > 0.01:
 		var target_angle := atan2(face_world.x, face_world.z)
-		_mesh_instance.rotation.y = lerp_angle(_mesh_instance.rotation.y, target_angle + PI, 5.0 * delta)
+		_mesh_instance.rotation.y = lerp_angle(_mesh_instance.rotation.y, target_angle + PI, clampf(5.0 * delta, 0.0, 1.0))
 		if _searchlight != null and _searchlight.visible:
 			var target_look: Vector3 = _searchlight.global_position + face_world * 5.0
 			_searchlight.look_at(target_look, Vector3.UP)

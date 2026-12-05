@@ -205,7 +205,7 @@ func is_hider_caught() -> bool:
 	if h_pos.distance_to(s_pos) <= 2.4:
 		var world := get_tree().root.get_world_3d() if is_inside_tree() else null
 		var space_state := world.direct_space_state if world != null else null
-		if space_state == null or TacticalAdvisor.has_line_of_sight(s_pos + Vector3(0, 0.7, 0), h_pos + Vector3(0, 0.7, 0), space_state):
+		if space_state != null and TacticalAdvisor.has_line_of_sight(s_pos + Vector3(0, 0.7, 0), h_pos + Vector3(0, 0.7, 0), space_state):
 			return true
 	return false
 
@@ -328,6 +328,7 @@ func _process_single_turn() -> AIAgent:
 
 	# 7. Calculate turn reward
 	var reward: float = _calculate_reward(active_agent, opponent, move_result)
+	active_agent.last_reward = reward
 
 	# 8. Get next state after movement & fresh vision
 	var next_opponent_pos: Vector2i = _seeker_last_seen_pos if active_agent == hider else _hider_last_seen_pos
@@ -478,7 +479,7 @@ func _emit_stats() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_1: set_speed(1)
 			KEY_2: set_speed(5)

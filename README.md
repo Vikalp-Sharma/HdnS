@@ -10,9 +10,19 @@
 
 *An autonomous, adversarial 3D multi-agent hide-and-seek simulation built in Godot 4, featuring pure GDScript Deep Q-Networks (DQN), teacher-guided exploration, dynamic role swapping, procedural BSP facility generation, and a real-time multi-window desktop interface.*
 
-[Features](#-key-features) • [Architecture](#-system-architecture) • [Reinforcement Learning](#-reinforcement-learning-system) • [Controls](#-controls--hotkeys) • [Getting Started](#-getting-started) • [Directory Structure](#-directory-structure)
+[TL;DR](#tldr) • [Features](#-key-features) • [Architecture](#-system-architecture) • [RL Spec](#-reinforcement-learning-system) • [Controls](#-controls--hotkeys) • [Getting Started](#-getting-started) • [License](#-license)
 
 </div>
+
+---
+
+## TL;DR
+
+**HdnS** trains two autonomous 3D agents to compete in Hide & Seek inside procedurally carved 40×40 BSP arenas—running **entire forward/backward Deep Q-Network passes inside pure GDScript** across three synced native OS windows.
+
+- **Dual-Brain RL**: Every agent carries a separate Hider & Seeker DQN (`51,973` params, `10,000`-entry replay memory, `TARGET_UPDATE_FREQ = 100` step-tracked target sync, clipped SGD backprop), swapping roles smoothly across rounds.
+- **Tri-Window Live Telemetry**: Central 3D Spectator arena (`WASD` + director tracking) paired with per-agent external OS windows displaying First-Person POV, 3D holographic showcase, action matrix, and live Q-value minimap.
+- **Run Immediately**: Import [`project.godot`](project.godot) in Godot 4.2+ (configured with `4.7`) and launch `scenes/main.tscn` (`1`–`4` scales simulation speed up to `100×`).
 
 ---
 
